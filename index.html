@@ -1510,10 +1510,10 @@
 
   // Update this date every time BANK_CATALOG below is re-researched/verified —
   // it drives the staleness badge, since this static site can't check it live.
-  const CATALOG_VERIFIED_DATE = '2026-11-01';
+  const CATALOG_VERIFIED_DATE = '2026-12-01';
 
   // Catálogo de referência: banco/corretora -> investimentos típicos disponíveis lá.
-  // Taxas verificadas em 01/11/2026 (ver rodapé). `note`, quando presente, é uma
+  // Taxas verificadas em 01/12/2026 (ver rodapé). `note`, quando presente, é uma
   // ressalva ESPECÍFICA sobre o que conferir antes de aplicar — não é enfeite.
   const BANK_CATALOG = {
     'Nubank': [
@@ -1521,9 +1521,9 @@
       { name: 'Caixinha Turbo 115% do CDI (padrão, até R$5 mil, 31 dias)', mode: 'cdi', rate: 115, exempt: false,
         cap: 5000, excessMode: 'cdi', excessRate: 100,
         note: 'Precisa movimentar R$900 na conta pra desbloquear; a validade é de 31 dias corridos e renova só com novo aporte.' },
-      { name: 'Caixinha Turbo 120% do CDI (Ultravioleta/Nubank+, até R$10 mil)', mode: 'cdi', rate: 120, exempt: false,
+      { name: 'Caixinha Turbo 120% do CDI (Ultravioleta/Nubank+/Croma, até R$10 mil)', mode: 'cdi', rate: 120, exempt: false,
         cap: 10000, excessMode: 'cdi', excessRate: 100,
-        note: 'Só pra clientes Ultravioleta ou Nubank+.' },
+        note: 'Vale pra clientes Ultravioleta, Nubank+ ou Croma, sem precisar movimentar os R$900/mês. Pra clientes NuCel, as páginas oficiais do Nubank se contradizem sobre se essa isenção também vale — confirme no app.' },
       { name: 'LCI/LCA Nubank ~90% do CDI', mode: 'cdi', rate: 90, exempt: true,
         note: 'O mercado de LCI/LCA caiu de uma média de ~94% do CDI em 2025 pra ~88-93% do CDI em 2026. Carência mínima legal: 180 dias (6 meses, Resolução CMN 5.215/2025). Valor mínimo costuma ficar entre R$500 e R$1.000. A taxa exata varia por título disponível no momento no app.' },
       { name: 'Nu Reserva Imediata (fundo DI)', mode: 'cdi', rate: 100, exempt: false,
