@@ -1,2 +1,7 @@
 playstore-package/
 Caderneta - Google Play package.zip
+
+# Robô: dados baixados e caches do Python
+bot/dados/
+__pycache__/
+.pytest_cache/
