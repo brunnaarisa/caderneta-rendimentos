@@ -1,0 +1,35 @@
+# Vai em .github/workflows/ do repositório PRIVADO do robô (não neste, que é público).
+name: Robô de tendência (simulação)
+
+on:
+  schedule:
+    - cron: "7 0 * * *"   # 21h07 em Brasília, logo depois do fechamento diário da Binance
+  workflow_dispatch:       # botão "Run workflow" para rodar na hora
+
+permissions:
+  contents: write          # para salvar estado.json e registro.csv
+
+concurrency: robo          # nunca duas execuções ao mesmo tempo
+
+jobs:
+  rodar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pandas
+      - name: Roda o robô
+        run: python -m bot.robo
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+      - name: Salva o estado do dia
+        if: always()
+        run: |
+          git config user.name "robo-tendencia"
+          git config user.email "robo-tendencia@users.noreply.github.com"
+          git add bot/estado.json bot/registro.csv 2>/dev/null || true
+          git commit -m "robô: $(date -u +%F)" || exit 0
+          git push
