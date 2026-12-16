@@ -68,11 +68,12 @@ def descobrir_chat(token: str):
     return None
 
 
-def telegram(texto: str) -> None:
+def telegram(texto: str) -> bool:
+    """Envia a mensagem. Devolve False se o Telegram ainda não foi configurado."""
     token = os.environ.get("TELEGRAM_TOKEN")
     print(texto, end="\n\n")
     if not token:
-        return
+        return False
     if not _chat["id"]:
         _chat["id"] = os.environ.get("TELEGRAM_CHAT_ID") or descobrir_chat(token)
     chat = _chat["id"]
@@ -80,6 +81,7 @@ def telegram(texto: str) -> None:
         raise RuntimeError("Mande qualquer mensagem para o robô no Telegram, para ele saber para quem avisar.")
     dados = urllib.parse.urlencode({"chat_id": chat, "text": texto}).encode()
     urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", dados, timeout=30).read()
+    return True
 
 
 def brl(v: float) -> str:
@@ -180,10 +182,10 @@ def rodar(agora: dt.datetime | None = None, buscar_candles=candles_fechados,
                "toda segunda. Se um dia der erro, você também fica sabendo.\n\n" + resumo)
     elif hoje.weekday() == 0:
         avisos.append("📊 Resumo da semana\n" + resumo)
-    for texto in avisos:
-        avisar(texto)
-    if not estado.get("boas_vindas_enviadas") or _chat["id"] != estado.get("telegram_chat"):
-        estado["boas_vindas_enviadas"] = True
+    entregues = [avisar(texto) is not False for texto in avisos]
+    if (avisos and all(entregues) and not estado.get("boas_vindas_enviadas")) or (
+            _chat["id"] and _chat["id"] != estado.get("telegram_chat")):
+        estado["boas_vindas_enviadas"] = estado.get("boas_vindas_enviadas") or all(entregues)
         if _chat["id"]:
             estado["telegram_chat"] = _chat["id"]
         salvar_estado(estado)

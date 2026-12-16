@@ -138,3 +138,16 @@ def test_se_o_telegram_falha_a_operacao_fica_salva_e_as_boas_vindas_repetem():
     robo.rodar(agora + dt.timedelta(days=1), candles, preco, msgs.append)
     assert "ligado" in msgs[0]
     assert robo.carregar_estado()["boas_vindas_enviadas"]
+
+
+def test_sem_telegram_configurado_as_boas_vindas_ficam_para_depois(monkeypatch):
+    monkeypatch.delenv("TELEGRAM_TOKEN", raising=False)
+    estado, candles, preco = mercado(subida_e_queda())
+    estado["i"] = 100
+    agora = dt.datetime(2024, 4, 10, 0, 7, tzinfo=dt.timezone.utc)
+    robo.rodar(agora, candles, preco, robo.telegram)
+    assert not robo.carregar_estado().get("boas_vindas_enviadas")
+    msgs = []
+    estado["i"] = 101
+    robo.rodar(agora + dt.timedelta(days=1), candles, preco, msgs.append)
+    assert "ligado" in msgs[0]
