@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Radar de Oportunidades</title>
 <script>
-// Cache-buster v28: risco até a saída no card de tendência
+// Cache-buster v29: sparkline convertido de US$ pra R$ (alvo/stop corretos)
 (function(){
-  var V = 'radar-v28';
+  var V = 'radar-v29';
   try {
     if (localStorage.getItem('_radar_ver') === V) return;
     // Limpa caches do Service Worker
@@ -1358,7 +1358,10 @@ const API = {
         marketCap: coin.market_cap, volume24h: coin.total_volume,
         ath: coin.ath ?? existing?.ath, athChange: coin.ath_change_percentage ?? existing?.athChange,
         high24h: coin.high_24h ?? existing?.high24h, low24h: coin.low_24h ?? existing?.low24h,
-        sparkline: coin.sparkline_in_7d?.price || existing?.sparkline || [],
+        // O sparkline da CoinGecko vem SEMPRE em dólar, mesmo com vs_currency=brl.
+        // Converte pra real, senão suporte/resistência/alvo/stop saem em US$ comparados com preço em R$.
+        sparkline: sparklineToBrl(coin.sparkline_in_7d?.price, coin.current_price) || (existing?.sparklineBrl ? existing.sparkline : []),
+        sparklineBrl: true,
         lastUpdated: coin.last_updated || new Date().toISOString()
       };
     }
@@ -2602,6 +2605,15 @@ function calcMomentum(prices) {
   return ((recentAvg - midAvg) / midAvg) * 100;
 }
 
+// Converte o sparkline (US$) pra R$. Usa o câmbio do dia; sem câmbio, ancora no preço atual em R$.
+function sparklineToBrl(pricesUsd, currentBrl) {
+  if (!pricesUsd || !pricesUsd.length) return null;
+  const last = pricesUsd[pricesUsd.length - 1];
+  const fx = state.usdBrl || (currentBrl && last ? currentBrl / last : null);
+  if (!fx) return null;
+  return pricesUsd.map(v => v * fx);
+}
+
 // Detecta suportes e resistências a partir do sparkline
 function calcSupportResistance(prices) {
   if (!prices || prices.length < 20) return null;
@@ -3554,7 +3566,7 @@ function detectOpportunities() {
         const quality = pnlPct >= 40 ? 92 : pnlPct >= 20 ? 82 : pnlPct >= 12 ? 70 : 55;
         const key = oppKey('profit', coin.id, Math.floor(pnlPct / 4) * 4 + 'pct');
         // Trailing stop dinâmico pra crypto
-        const sparkline = p.sparkline_in_7d?.price;
+        const sparkline = p.sparkline;
         let trailInfo = '';
         if (sparkline && sparkline.length > 14) {
           const atrData = calcATR(sparkline, 14);
