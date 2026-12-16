@@ -97,3 +97,33 @@ pelo robô.**
    pelo Telegram, por 4 semanas.
 3. **Dinheiro real, pouco**, com chave da corretora sem permissão de saque,
    limite de perda e um comando para pausar.
+
+## Resultado da pesquisa (16/12/2026): REPROVADA
+
+Relatório completo em [relatorio.md](relatorio.md). A estratégia passou em 3 dos
+4 critérios, mas a carteira chegou a cair 56% do pico (o limite era 35%).
+
+O número grande (+39,9% ao ano, de 2018 a 2026) engana por dois motivos:
+
+1. **Quase todo o ganho veio de 2019 a 2021**, a maior euforia da história das
+   criptomoedas.
+2. **As 8 moedas foram escolhidas com os olhos de hoje.** SOL e DOGE estão na
+   lista porque sabemos que deram certo.
+
+Um teste extra, só com BTC e ETH (o que alguém escolheria em 2018), de
+01/01/2022 até hoje:
+
+| | acumulado | pior queda |
+|---|---:|---:|
+| CDI líquido | +72,0% | 0% |
+| Só segurar | −37,7% | −71,5% |
+| Tendência, caixa parado na Binance | +3,9% | −39,4% |
+| Tendência, caixa rendendo CDI (bruto) | +62,8% | −32,2% |
+
+Com as 8 moedas, no mesmo período: tendência com caixa parado +62,2%, contra
++72,0% do CDI líquido.
+
+**Conclusão:** nos últimos 5 anos a regra de tendência não ganhou do CDI. Ela
+protege muito bem (perde bem menos que "só segurar"), mas não é uma forma de
+ganhar mais que a renda fixa. O robô para operar dinheiro real **não será
+construído** com esta estratégia.
