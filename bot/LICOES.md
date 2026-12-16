@@ -23,8 +23,10 @@ de ver o resultado. Se reprovar, o robô não é construído.**
 A tendência ganhou de "só segurar cripto" (+37,6% contra −10,6%), mas no mesmo
 período o CDI rendeu algo parecido, sem risco nenhum. E no teste o dinheiro
 fora do mercado rendia zero.
-→ **O adversário é o CDI líquido. Dinheiro parado rende CDI na simulação, e
-na vida real também precisa render.**
+→ **O adversário é o CDI líquido.** E como real parado na Binance não rende,
+o veredito usa esse cenário realista (caixa a zero). O cenário com o caixa
+rendendo CDI aparece só para comparação, para sabermos quanto vale a pena
+tirar o dinheiro da corretora entre uma operação e outra.
 
 **4. Teste curto demais.**
 O teste do Radar cobria só de março/2024 a outubro/2026.

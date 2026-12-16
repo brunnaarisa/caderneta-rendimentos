@@ -111,3 +111,14 @@ def test_relatorio_completo_roda():
     assert "## Veredito" in texto
     assert "Fora da amostra" in texto
     assert "nan%" not in texto.lower() and "inf%" not in texto.lower()
+
+
+def test_veredito_usa_caixa_parado_na_binance_por_padrao():
+    rng = np.random.default_rng(3)
+    precos = {n: serie(list(100 * np.exp(np.cumsum(rng.normal(0.0, 0.04, 1600))))) for n in ["A", "B"]}
+    cdi = pd.Series(0.0005, index=pd.date_range("2017-01-01", "2023-12-31", freq="B"))
+    realista = relatorio(precos, cdi)
+    otimista = relatorio(precos, cdi, caixa_cdi=True)
+    assert "| Tendência (caixa parado na Binance) |" in realista
+    assert "| Tendência + CDI no caixa |" in otimista
+    assert realista != otimista

@@ -18,6 +18,9 @@ from .estrategia import RADAR, Params, quer_estar_comprado
 
 CUSTO = 0.0025        # por compra e por venda: taxa (Binance cobra 0,1%) + deslizamento, com folga
 IR_RENDA_FIXA = 0.15  # IR de um CDB/caixinha depois de 2 anos, cobrado no resgate
+# Na Binance, real parado não rende. O veredito usa esse cenário realista;
+# o cenário com CDI no caixa aparece só para comparação.
+CAIXA_RENDE_CDI = False
 INICIO = "2018-01-01"
 
 CRITERIOS = {
@@ -161,13 +164,16 @@ def _tabela(linhas: list) -> str:
     return "\n".join(["| | no período | ao ano | pior queda |", "|---|---:|---:|---:|"] + linhas)
 
 
-def relatorio(precos: dict, cdi: pd.Series, hoje: str = "") -> str:
+def relatorio(precos: dict, cdi: pd.Series, hoje: str = "", caixa_cdi: bool = CAIXA_RENDE_CDI) -> str:
     datas = calendario(precos)
     cdi_b = curva_cdi(cdi, datas)
-    segurar = simular(precos, cdi, segurar=True).patrimonio
+    segurar = simular(precos, cdi, segurar=True, usar_cdi=caixa_cdi).patrimonio
     radar_zero = simular(precos, cdi, RADAR, usar_cdi=False)
-    radar = simular(precos, cdi, RADAR)
-    curvas = {p: (radar.patrimonio if p == RADAR else simular(precos, cdi, p).patrimonio) for p in GRADE}
+    radar_cdi = simular(precos, cdi, RADAR, usar_cdi=True)
+    radar = radar_cdi if caixa_cdi else radar_zero
+    nome = "Tendência + CDI no caixa" if caixa_cdi else "Tendência (caixa parado na Binance)"
+    curvas = {p: (radar.patrimonio if p == RADAR else simular(precos, cdi, p, usar_cdi=caixa_cdi).patrimonio)
+              for p in GRADE}
 
     wf, escolhas = walk_forward(curvas)
     ini_wf = wf.index[0]
@@ -213,8 +219,10 @@ def relatorio(precos: dict, cdi: pd.Series, hoje: str = "") -> str:
         _linha("CDI (bruto)", cdi_b),
         _linha("CDI líquido (IR 15%)", liquido(cdi_b)),
         _linha("Só segurar as moedas", segurar),
-        _linha("Regra do Radar, dinheiro parado rendendo zero", radar_zero.patrimonio),
-        _linha("**Regra do Radar + CDI no dinheiro parado**", radar.patrimonio),
+        _linha(("**" if not caixa_cdi else "") + "Tendência, caixa parado na Binance (rende zero)"
+               + ("**" if not caixa_cdi else ""), radar_zero.patrimonio),
+        _linha(("**" if caixa_cdi else "") + "Tendência, caixa rendendo CDI (comparação)"
+               + ("**" if caixa_cdi else ""), radar_cdi.patrimonio),
     ]))
     s.append(f"\nTempo médio com dinheiro em cripto: {radar.exposicao.mean() * 100:.0f}% do patrimônio.\n")
 
@@ -234,11 +242,11 @@ def relatorio(precos: dict, cdi: pd.Series, hoje: str = "") -> str:
         s.append(_tabela([
             _linha("CDI líquido", liquido(trecho(cdi_b, a, b))),
             _linha("Só segurar", trecho(segurar, a, b)),
-            _linha("Regra do Radar + CDI", trecho(radar.patrimonio, a, b)),
+            _linha(nome, trecho(radar.patrimonio, a, b)),
         ]) + "\n")
 
     s.append("## 4. Ano a ano\n")
-    s.append("| ano | Radar + CDI | CDI líquido | só segurar |\n|---|---:|---:|---:|")
+    s.append(f"| ano | {nome} | CDI líquido | só segurar |\n|---|---:|---:|---:|")
     for ano in sorted(set(datas.year)):
         a, b = f"{ano}-01-01", f"{ano + 1}-01-01"
         s.append(f"| {ano} | {pct(metricas(trecho(radar.patrimonio, a, b))['total'])} | "
@@ -261,7 +269,9 @@ def relatorio(precos: dict, cdi: pd.Series, hoje: str = "") -> str:
     s.append("## Limites deste teste\n")
     s.append("- As moedas são as que sobreviveram até hoje. Moedas que quebraram (LUNA, FTT) teriam piorado o resultado.\n"
              "- Não desconta IR de cripto: vendas de até R$ 35 mil por mês são isentas, acima disso paga 15% sobre o lucro.\n"
-             "- O CDI do caixa supõe que o dinheiro parado rende 100% do CDI, o que exige deixá-lo numa conta que pague isso.\n"
+             + ("- O cenário principal supõe o caixa parado na Binance, sem render. Render CDI exigiria tirar o dinheiro\n"
+                "  da corretora entre as operações.\n" if not caixa_cdi else
+                "- O cenário principal supõe que o dinheiro parado rende 100% do CDI, o que exige deixá-lo fora da corretora.\n") +
              "- Resultado passado não garante resultado futuro.\n")
     return "\n".join(s)
 
