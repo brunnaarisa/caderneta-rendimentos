@@ -115,15 +115,38 @@ Um teste extra, só com BTC e ETH (o que alguém escolheria em 2018), de
 
 | | acumulado | pior queda |
 |---|---:|---:|
-| CDI líquido | +72,0% | 0% |
+| CDI líquido | +70,2% (*) | 0% |
 | Só segurar | −37,7% | −71,5% |
 | Tendência, caixa parado na Binance | +3,9% | −39,4% |
 | Tendência, caixa rendendo CDI (bruto) | +62,8% | −32,2% |
 
 Com as 8 moedas, no mesmo período: tendência com caixa parado +62,2%, contra
-+72,0% do CDI líquido.
++70,2% do CDI líquido.
+
+(*) Na primeira conta saiu +72,0%, porque o IR foi descontado antes de cortar
+o período. O certo é +70,2%. A conclusão não muda.
 
 **Conclusão:** nos últimos 5 anos a regra de tendência não ganhou do CDI. Ela
 protege muito bem (perde bem menos que "só segurar"), mas não é uma forma de
 ganhar mais que a renda fixa. O robô para operar dinheiro real **não será
 construído** com esta estratégia.
+
+## Cenários testados (17/12/2026): e se vendesse com +5%?
+
+Só BTC e ETH, de 2018 até hoje, olhando o preço uma vez por dia, com taxas e o
+caixa parado sem render (`python -m bot.cenarios`).
+
+| cenário | 2018–hoje | 2022–hoje | com lucro | pior operação | mais longa |
+|---|---:|---:|---:|---:|---:|
+| CDI líquido | +102,7% | +70,2% | — | — | — |
+| Só segurar | +353,7% | −37,7% | — | — | — |
+| **Regra atual (tendência)** | **+934,1%** | −1,0% | 42% | −20,8% | 70 dias |
+| Compra e vende com +5% | +211,7% | −47,4% | 97% | −69,1% | 1.867 dias |
+| Compra e vende com +5% ou −5% | −74,9% | −63,5% | 53% | −46,4% | 45 dias |
+| Entra na alta, vende com +5% | +298,3% | −28,9% | 63% | −28,0% | 38 dias |
+| Entra na alta, vende com +10% | +333,7% | −5,4% | 51% | −28,0% | 38 dias |
+| Entra na alta, vende com +20% | +449,9% | −22,2% | 45% | −25,1% | 44 dias |
+
+**Conclusão:** vender com lucro fixo acerta mais vezes, mas ganha menos e
+perde mais. O lucro da tendência vem das poucas altas longas, e o alvo fixo
+corta justamente essas. A regra do robô continua a mesma.
